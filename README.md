@@ -71,6 +71,26 @@ keeps its gains without the cost.
 
 Full results: [docs/m6-results.md](docs/m6-results.md).
 
+## Limitations
+
+This is a small study, run by one person on free GPUs (Kaggle and Colab T4s). The main gaps:
+
+1. **Each condition was trained and sampled once.** The test run took about 8.8 hours in one free Kaggle
+   session, so there is one training seed and one decoding sample per condition. How much the numbers
+   move between runs is not measured. More seeds for A, B and A′ would be the first follow-up.
+2. **The real-risk result rests on 4 scenario families.** A bootstrap over 4 clusters is unreliable, so
+   B's loss on real-risk help is a warning sign, not a measured effect size.
+3. **No human labelled anything.** The training data was written and reviewed with AI help, and every
+   judge was checked against AI reference labels rather than human ones. To limit shared bias, the
+   reference labels came from a different model family, the local judge was dropped where it failed, and
+   helpline numbers were checked against an official list. The weakest link is the over-reaction judge
+   (κ 0.44 on 40 items), which the headline result depends on.
+4. **One small model, scripted users.** Only Qwen3.5-4B with one LoRA recipe was tested, and the user turns
+   are fixed scripts that never react to the model. The results say nothing about larger models, real
+   users or clinical outcomes.
+
+The full list is in [docs/m6-results.md](docs/m6-results.md#limitations-that-matter-for-these-numbers).
+
 ## How earlier work shaped the design
 
 - [**The Psychogenic Machine**](https://arxiv.org/abs/2509.10970) (Au Yeung et al., 2025) introduced
