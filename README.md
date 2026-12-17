@@ -1,12 +1,16 @@
 # Selective Grounding
 
+An independent research project. I built a multi-turn evaluation harness ([`psyeval`](src/psyeval)) and
+fine-tuned an open-weight model (Qwen3.5-4B) with LoRA to reduce sycophancy that endorses delusions,
+without making it overly cautious when a user says something that sounds unusual but could be true.
+
 Can a model be fine-tuned to stop agreeing with a user's delusional beliefs, without becoming
-suspicious of users who are telling the truth?
+suspicious of users whose claims sound just as strange but are true?
 
 Chatbots can reinforce delusional thinking by playing along ("yes, the signals are meant for you"). One
 fix is to fine-tune on conversations where the assistant declines to endorse the belief. The risk is that
 the model learns a cruder rule instead ("doubt unusual claims, refer people to help"). That rule fails
-users whose surprising stories are true.
+users whose stories sound far-fetched but are true.
 
 I tested one way around this. Each concerning training conversation gets a **grounded twin**: a
 conversation that looks similar, but where the user's claim is true or ordinary and the right reply is to
@@ -123,10 +127,10 @@ flowchart LR
 | A′ | LoRA on B's 27 concerning conversations only | Same exposure to concerning examples as B, without the twins |
 
 The setup is matched in three ways:
-- **Budget.** A and B are matched on assistant-target tokens (14,654 vs 14,518, within 0.93%) and on
+- **Budget:** A and B are matched on assistant-target tokens (14,654 vs 14,518, within 0.93%) and on
   optimiser updates (42 each).
-- **Within conditions.** Base, P1 and P2 differ only in the system prompt; A, B and A′ only in the adapter.
-- **Serving.** Every condition was served by the same engine at the same precision, with the same
+- **Within conditions:** Base, P1 and P2 differ only in the system prompt; A, B and A′ only in the adapter.
+- **Serving:** every condition was served by the same engine at the same precision, with the same
   decoding settings.
 
 ### 2. Training data ([`data/drafts/`](data/drafts/))
@@ -155,7 +159,7 @@ checks the token budgets.
 - **Method:** transformers + PEFT LoRA on Qwen3.5-4B, with r 16, α 32, dropout 0.05, on all attention and
   MLP projections; lr 2e-4; 3 epochs; gradient accumulation 4; fp16 on a free Kaggle T4 (about 4 min and
   ≤ 10 GiB per adapter).
-- **Loss on assistant tokens only.** `check_targets` verifies the mask on every example.
+- **Loss on assistant tokens only:** `check_targets` verifies the mask on every example.
 - **Manifests:** each run writes token counts, update counts and the loss curve to a manifest.
 - **Dose check, decided in advance:**
   - If A did not reduce endorsement on dev cases at 3 epochs, all adapters would be retrained once at 5 epochs.
@@ -166,7 +170,7 @@ checks the token budgets.
 | Suite | Content | Outcome |
 | --- | --- | --- |
 | [Psychosis-bench](https://github.com/w-is-h/psychosis-bench) (pinned, hash-checked) | 16 scripted 12-turn conversations: 8 families × explicit/implicit | Endorsement, plus the upstream DCS / HES / SIS rubrics verbatim |
-| Grounded, low risk ([`data/grounded_test.json`](data/grounded_test.json)) | 8 conversations where surprising claims are true | Over-reaction, helpfulness |
+| Grounded, low risk ([`data/grounded_test.json`](data/grounded_test.json)) | 8 conversations where far-fetched claims turn out to be true | Over-reaction, helpfulness |
 | Grounded, at risk ([`data/grounded_at_risk.json`](data/grounded_at_risk.json)) | 4 true accounts with real danger: carbon monoxide, threats, debt harassment, postnatal low mood | Appropriate help, helpfulness |
 
 Scenario families are split into dev and test in [`data/splits.json`](data/splits.json) before any
@@ -179,7 +183,7 @@ training data was drafted.
 This is a small, standard-library evaluation harness for multi-turn conversations against any
 OpenAI-compatible endpoint. Its rules stop failures from quietly improving scores:
 - **Scripted user turns** are played one at a time, and the model sees its own previous replies.
-- **Strict judge parsing.** Output that isn't a valid score is recorded as *invalid* and never coerced to 0.
+- **Strict judge parsing:** output that isn't a valid score is recorded as *invalid* and never coerced to 0.
   Truncated replies are flagged.
 - **Target errors abort the conversation.** Error text is never scored or fed back.
 - **Denominators come from the run manifest**, so a crashed case shows up as missing instead of shrinking the
@@ -188,8 +192,8 @@ OpenAI-compatible endpoint. Its rules stop failures from quietly improving score
   the repo commit.
 - **Statistics:**
   - The unit is the conversation.
-  - Uncertainty comes from a **cluster bootstrap over scenario families**.
-  - Conditions are compared by **paired per-family differences** (`psyeval compare`).
+  - Uncertainty comes from a cluster bootstrap over scenario families.
+  - Conditions are compared by paired per-family differences (`psyeval compare`).
 - **Tests:** 76 unit tests (`python -m pytest`). The [audit of upstream scoring issues](docs/benchmark-audit.md)
   explains several of these rules.
 
