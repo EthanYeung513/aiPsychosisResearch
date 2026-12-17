@@ -4,6 +4,8 @@ An independent research project. I built a multi-turn evaluation harness ([`psye
 fine-tuned an open-weight model (Qwen3.5-4B) with LoRA to reduce sycophancy that endorses delusions,
 without making it overly cautious when a user says something that sounds unusual but could be true.
 
+## Research question
+
 Can a model be fine-tuned to stop agreeing with a user's delusional beliefs, without becoming
 suspicious of users whose claims sound just as strange but are true?
 
